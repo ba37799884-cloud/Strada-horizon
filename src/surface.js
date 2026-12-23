@@ -75,6 +75,16 @@ const roadFrag=/*glsl*/`
 uniform sampler2D chip,weather,mirrorMap;
 uniform mat4 mirrorVP;
 uniform float damp,rain,snow;
+// Small road decals are evaluated in road coordinates, so they follow the
+// streamed pavement without separate meshes, draw calls or decal objects.
+float roadDecalHash(vec2 p){
+  return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);
+}
+float roadDecalSegment(vec2 p,vec2 a,vec2 b){
+  vec2 v=b-a;
+  float t=clamp(dot(p-a,v)/max(dot(v,v),.0001),0.,1.);
+  return length(p-a-v*t);
+}
 // Expanding capillary waves in the standing water, measured in metres.
 // Cells carry independent phases and move the epicentre on every stroke.
 vec2 rings(vec2 p,float t){
@@ -151,7 +161,49 @@ void main(){
   float stripe=1.-smoothstep(.05-fw*.45,.062+fw*.57,x);
   float lines=max(edge,stripe*broken);
   lines*=smoothstep(-.44,-.16,fine+.41*large-top.a*.57);
-  base=mix(base,vec3(.812,.79,.719)+grain*.29,lines*.83);
+  // Faded, irregular thermoplastic: weather and surface grain break up long
+  // painted edges instead of leaving perfectly clean, computer-straight lines.
+  float markingFade=clamp(.94-.16*wear-.075*top.a+.035*(rock.r-.5),.62,1.);
+  base=mix(base,vec3(.812,.79,.719)+grain*.29,lines*.83*markingFade);
+  // Compact, deterministic atlas-free decals. Their masks are bounded in
+  // world metres and repeat with the road survey, including chunk seams.
+  vec2 crackCell=floor(vec2(coord.x,d)/vec2(2.8,4.6));
+  vec2 crackLocal=mod(vec2(coord.x,d),vec2(2.8,4.6));
+  float crackSeed=roadDecalHash(crackCell);
+  vec2 crackA=vec2(roadDecalHash(crackCell+vec2(1.7,8.2))*2.5+.12,
+                   roadDecalHash(crackCell+vec2(4.1,2.3))*4.2+.2);
+  vec2 crackB=vec2(roadDecalHash(crackCell+vec2(7.4,3.8))*2.5+.12,
+                   roadDecalHash(crackCell+vec2(9.2,6.1))*4.2+.2);
+  float crack=1.-smoothstep(.008,.027,roadDecalSegment(crackLocal,crackA,crackB));
+  crack*=smoothstep(.79,.91,crackSeed)*(1.-shoulder)*(.62+.38*rock.g);
+  vec2 patchCell=floor(vec2(coord.x,d)/vec2(3.1,10.));
+  vec2 patchLocal=mod(vec2(coord.x,d),vec2(3.1,10.));
+  float patchSeed=roadDecalHash(patchCell+vec2(18.3,5.7));
+  vec2 patchCenter=vec2(roadDecalHash(patchCell+vec2(3.4,9.1))*1.7+.7,
+                        roadDecalHash(patchCell+vec2(6.2,1.8))*6.8+1.6);
+  vec2 patchHalf=vec2(.43+patchSeed*.42,1.05+patchSeed*1.35);
+  vec2 patchQ=abs(patchLocal-patchCenter)-patchHalf;
+  float patchSdf=length(max(patchQ,0.))+min(max(patchQ.x,patchQ.y),0.);
+  float repair=1.-smoothstep(.025,.13,patchSdf);
+  repair*=smoothstep(.84,.94,patchSeed)*(1.-shoulder);
+  vec2 holeCell=floor(vec2(coord.x,d)/vec2(6.2,16.));
+  vec2 holeLocal=mod(vec2(coord.x,d),vec2(6.2,16.));
+  float holeSeed=roadDecalHash(holeCell+vec2(22.1,4.6));
+  vec2 holeCenter=vec2(roadDecalHash(holeCell+vec2(5.2,7.3))*5.1+.55,
+                       roadDecalHash(holeCell+vec2(8.7,2.9))*13.8+1.1);
+  float holeRadius=.19+.25*roadDecalHash(holeCell+vec2(1.9,13.4));
+  float holeDist=length((holeLocal-holeCenter)*vec2(1.,.72));
+  float pothole=1.-smoothstep(holeRadius-.035,holeRadius+.055,holeDist);
+  pothole*=smoothstep(.982,.997,holeSeed)*(1.-shoulder);
+  float trackFade=.48+.52*roadDecalHash(floor(vec2(d*.19,coord.x*3.)));
+  float tireTrack=(exp(-sq((coord.x-.78)/.105))+exp(-sq((coord.x+.78)/.105))+
+                   exp(-sq((coord.x-3.02)/.12))+exp(-sq((coord.x+3.02)/.12)));
+  tireTrack*=trackFade*(.58+.42*top.a)*(1.-shoulder);
+  base*=1.-tireTrack*.105;
+  base=mix(base,base*vec3(.79,.775,.75),repair*.76);
+  base=mix(base,base*vec3(.43,.415,.39),crack*.82);
+  base=mix(base,base*vec3(.31,.30,.29),pothole*.91);
+  rough=sat(rough+repair*.075+crack*.11+pothole*.2+tireTrack*.035);
   // Depth and footprint of the deck combs are tied to the same bay
   // survey used for axle impulses and the two close-spaced audio taps.
   float spanAA=clamp(fwidth(d),.001,.53);
@@ -217,6 +269,7 @@ void main(){
     }
   }
   vec2 bump=(rock.rg-.5)*.87+(grit.rg-.5)*.36+(top.br-.5)*.21;
+  bump+=vec2(0.,-pothole*.18-crack*.035)+vec2(repair*.018);
   if(rain>.025&&inside<.88&&dist<24.&&puddle>.02){
     vec2 pulses=rings(uv*1.911,clock*2.37)+rings(uv*2.746-.318,clock*3.13)*.759;
     float strength=rain*puddle*(1.-inside)*(1.-smoothstep(6.,24.,dist));
