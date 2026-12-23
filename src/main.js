@@ -140,6 +140,7 @@ export class Strada {
       document.getElementById('loadMessage').textContent='Graphics paused. Waiting for the browser to restore WebGL.'
     })
     canvas.addEventListener('webglcontextrestored',()=>{
+      this.runtimeFault=null
       game.force=true
       this.workTimer=new WorkTimer(game.r.getContext())
       this.lost=false;this.last=0
@@ -396,7 +397,8 @@ export class Strada {
   }
   frame(now){
     requestAnimationFrame(this.frame)
-    if(document.hidden||this.lost||this.saving)return
+    if(document.hidden||this.lost||this.saving||this.runtimeFault)return
+    try{
     const s=this.state,g=this.game
     const seconds=this.last?(now-this.last)*.001:0
     this.last=now
@@ -454,6 +456,18 @@ export class Strada {
     const measure=!still&&this.prefs.dynamic&&this.workTimer.begin()
     try{g.draw(s,s.time,this.menu.page?this.menu.orbit:null,still)}
     finally{if(measure)this.workTimer.end()}
+    }catch(error){this.runtimeFailure(error)}
+  }
+  runtimeFailure(error){
+    if(this.runtimeFault)return
+    this.runtimeFault=error
+    console.error('Strada paused after a runtime error',error)
+    this.clearInput()
+    this.audio.sleep(true)
+    loader.hidden=false
+    loader.className='error'
+    const message=document.getElementById('loadMessage')
+    if(message)message.textContent='The game paused after an internal error. Refresh the page to try again.'
   }
 }
 
