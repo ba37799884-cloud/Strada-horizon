@@ -230,6 +230,31 @@ export function scatter(index){
     }
   }
   for(const [d,l,id,h,a] of firstTrees)if(d>=start&&d<end)tree(d,l,id,h,a)
+  // Forest-floor leaf litter reuses the existing atlas card and instanced
+  // material. A separate seed leaves all surveyed tree, rock and grass sites
+  // unchanged. Place small irregular patches near established trunks rather
+  // than laying a repeated carpet across clearings and road verges.
+  const litter=random(index*7919+0x51f15e)
+  for(let i=0;i<treeSites.length;i+=3){
+    const d0=treeSites[i],l0=treeSites[i+1],girth=treeSites[i+2]
+    if(blend(d0,forests,48)<.19||ranges(d0,bridges,28)||
+      ranges(d0,tunnels,12)||ranges(d0,towns,7))continue
+    const patches=litter()<.28?2:1
+    for(let j=0;j<patches;j++){
+      const a=litter()*TAU
+      const radius=girth*(1.45+2.35*litter())
+      const d=d0+Math.cos(a)*radius
+      const l=l0+Math.sin(a)*radius
+      if(Math.abs(l)<8.1||Math.abs(l)>29||plaza(d,l)||
+        cascadeClearing(d,l,1.2)||drift(d,l)>.11)continue
+      if(l>0&&creekExtent(d)>.2&&l<creekWidth(d)+.8)continue
+      const p=ground(d,l,-.012)
+      if(p.y<.28)continue
+      const size=.68+.74*litter()
+      put(16,p,size,1,.72+1.08*litter(),-heading(d),
+        .78+.28*litter(),.91+.18*litter(),grade(d),bank(d)-.00234*l)
+    }
+  }
   // A separate seed keeps the larger tree and rock survey invariant.
   const blades=random(index*557+1687)
   for(const s of [-1,1]){

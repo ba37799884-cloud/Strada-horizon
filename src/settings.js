@@ -9,10 +9,10 @@ export const touchLabels={
 }
 export const groups=[
   ['Video',[
-    ['quality','Graphics','Higher detail draws more distant trees, rocks and road furniture.'],
-    ['dynamic','Adaptive resolution','Adjust resolution while driving to keep the picture moving smoothly.'],
+    ['quality','Graphics','Choose Auto through Ultra. Higher detail improves scenery, reflections and shadows but uses more GPU memory and frame time.'],
+    ['dynamic','Adaptive resolution','Adjust render resolution and selected effects while driving to protect frame pacing.'],
     ['frameLimit','Frame limit','Display follows your screen’s refresh rate.'],
-    ['motion','Motion blur','Soften the road and scenery at speed.'],
+    ['motion','Motion blur','Use subtle speed blur. Turn it off for the sharpest driving image.'],
     ['fps','Show FPS','Display the average frame rate in the corner.'],
     ['fullscreen','Fullscreen','Use the entire screen when supported by the browser.']
   ]],
@@ -28,7 +28,7 @@ export const groups=[
     ['camera','Camera','Choose where to sit. Cycle cameras while driving with C.'],
     ['hands','Driver gloves','Show the driver’s hands in the cockpit.'],
     ['sky','Lighting','Journey changes the sun as you drive the route.'],
-    ['weather','Weather','Rain changes visibility, track temperature and tyre grip.'],
+    ['weather','Weather','Choose Dynamic, sunny, cloudy, overcast, rain, thunderstorm, fog, snow, mist or wind. The road, visibility, foliage and sound react to conditions.'],
     ['layout','Instruments','Minimal removes the route map and tachometer.'],
     ['imperial','Speed & distance','Use miles and mph or kilometres and km/h.']
   ]],

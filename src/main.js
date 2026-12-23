@@ -19,12 +19,14 @@ import {HUD} from './hud.js'
 import {Menu} from './menu.js'
 import {Duo} from './duo.js'
 import {AudioDirector,tracks} from './audio.js'
+import {readSettings,writeSettings} from './save-store.js'
 
 const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
 const canvas=document.getElementById('world')
 const loader=document.getElementById('load')
 const saveKey='strada-passo-sera-1'
+const saveBackupKey='strada-passo-sera-1-backup'
 function settings(){
   const p={
     sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -33,9 +35,9 @@ function settings(){
   }
   if(staging)return p
   let data
-  try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
+  try{data=readSettings(localStorage,saveKey,saveBackupKey)}catch{}
   if(!data)return p
-  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
+  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:10,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
     const value=data[key]
     if(typeof value==='boolean'&&typeof p[key]==='boolean')p[key]=value
@@ -140,6 +142,8 @@ export class Strada {
       document.getElementById('loadMessage').textContent='Graphics paused. Waiting for the browser to restore WebGL.'
     })
     canvas.addEventListener('webglcontextrestored',()=>{
+      this.runtimeFault=null
+      if(!staging)requestAnimationFrame(this.frame)
       game.force=true
       this.workTimer=new WorkTimer(game.r.getContext())
       this.lost=false;this.last=0
@@ -167,7 +171,7 @@ export class Strada {
     window.show()
   }
   save(){
-    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify(this.prefs))}catch{}
+    if(!staging)try{writeSettings(localStorage,saveKey,saveBackupKey,this.prefs)}catch{}
   }
   invalidate(){this.dirty=true}
   clearInput(){this.pacer.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
@@ -395,8 +399,10 @@ export class Strada {
     this.resetStats()
   }
   frame(now){
+    if(this.runtimeFault)return
     requestAnimationFrame(this.frame)
     if(document.hidden||this.lost||this.saving)return
+    try{
     const s=this.state,g=this.game
     const seconds=this.last?(now-this.last)*.001:0
     this.last=now
@@ -454,6 +460,18 @@ export class Strada {
     const measure=!still&&this.prefs.dynamic&&this.workTimer.begin()
     try{g.draw(s,s.time,this.menu.page?this.menu.orbit:null,still)}
     finally{if(measure)this.workTimer.end()}
+    }catch(error){this.runtimeFailure(error)}
+  }
+  runtimeFailure(error){
+    if(this.runtimeFault)return
+    this.runtimeFault=error
+    console.error('Strada paused after a runtime error',error)
+    this.clearInput()
+    this.audio.sleep(true)
+    loader.hidden=false
+    loader.className='error'
+    const message=document.getElementById('loadMessage')
+    if(message)message.textContent='The game paused after an internal error. Refresh the page to try again.'
   }
 }
 

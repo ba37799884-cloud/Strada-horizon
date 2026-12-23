@@ -184,6 +184,7 @@ export class Menu {
     const labelsMap={lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
+    const savedCar=lineup[this.app.journey.savedCar]||car
     const mark=this.app.journey.option(s)
     const bookmark=mark?row('bookmark','Saved drive','pin',km(mark/1000)):''
     const times=s.sectorTimes.length?row('splits','Sector times','flag'):''
@@ -293,7 +294,7 @@ export class Menu {
         trial:['One road. Six sectors.','Drive all '+km(24)+' to '+finishName+' against the clock. Traffic and cruise are off. Impacts and recoveries add time. The clock starts on throttle.','Start time trial','trialNow'],
         endRace:['Switch to free drive','End this race and continue from here in a repaired car.','Leave race','endRaceNow'],
         endTrial:['Switch to free drive','End this attempt and continue driving from here.','Leave time trial','endTrialNow'],
-        bookmark:[sections[Math.floor(mark/STAGE)].name,'Pick up at '+km(mark/1000)+' in the '+car.name+'. You’ll start parked with a repaired car.','Continue drive','bookmarkNow'],
+        bookmark:[sections[Math.floor(mark/STAGE)].name,'Saved in the '+savedCar.name+'. You’ll start parked with a repaired car; a newer car selection stays selected.','Continue drive','bookmarkNow'],
         travel:[sections[this.choice||0].name,'Start a new drive here with your current car and paint.','Start drive','travelNow']
       }[this.page]
       const line=this.app.trial.target(p.rival)
@@ -516,8 +517,10 @@ export class Menu {
     if(name==='restartNow'){app.restart();return}
     if(name==='bookmarkNow'){
       const d=app.journey.option(s)
-      if(d)app.restart(d,'drive')
-      else this.back()
+      if(d){
+        if(app.prefs.car===app.journey.savedCar)await app.select(app.journey.savedCar)
+        app.restart(d,'drive')
+      }else this.back()
       return
     }
     if(name==='travelNow'){app.restart(this.choice*STAGE,'drive');return}

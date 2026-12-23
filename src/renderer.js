@@ -25,7 +25,7 @@ import {RoadBands} from './road-bands.js'
 import {vehicleData,Motor,lineup} from './motor.js'
 import {ContactTrails} from './contact-trails.js'
 import {Leaves} from './leaves.js'
-import {Rainfall} from './weather.js'
+import {Rainfall,Snowfall} from './weather.js'
 import {CrashFX} from './crash-fx.js'
 import {loadVillages} from './villages.js'
 import {SunCache} from './sun-cache.js'
@@ -149,6 +149,7 @@ export class Renderer {
     this.trails=new ContactTrails(this.scene,this.u)
     this.leaves=new Leaves(this.scene,this.u)
     this.precipitation=new Rainfall(this.scene,this.u)
+    this.snowfall=new Snowfall(this.scene,this.u)
     this.crashes=new CrashFX(this.scene,this.u)
     this.u.crashLight={value:this.crashes.heat}
     const [villages,bridges,basin,cockpit,tunnels,funivia,stella,forte,wings,porto,ivy,sprigs,cascade,observatory,timing,understory,relief,strata,bankBeds,crinale,lampGlass,coast]=await Promise.all([
@@ -201,6 +202,7 @@ export class Renderer {
     this.cubeTarget=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
     this.cubeCam=new T.CubeCamera(.11,1300,this.cubeTarget)
     this.u.probe.value=this.cubeTarget.texture
+    this.u.giProbe.value=this.cubeTarget.texture
     this.cubeCam.layers.enable(1)
     this.cubeCam.layers.enable(3)
     this.data[0]=data
@@ -276,6 +278,7 @@ export class Renderer {
     if(!adaptive&&this.adaptive&&this.sunCache.resolution!==view.shadow)this.force=true
     this.adaptive=adaptive
     const {paint:size,atlas}=effectPlan(view,scale,adaptive)
+    this.u.giStrength.value=Math.max(.035,Math.min(.14,.045+scale*.095))*(adaptive?.84:1)
     this.sunCache.resolution=atlas
     if(this.cubeTarget.width!==size){
       this.cubeTarget.setSize(size,size)
@@ -517,19 +520,28 @@ export class Renderer {
     this.visible(d,106,144)
     const cube=this.cubeCam
     cube.position.copy(this.car.position);cube.position.y+=1.224
+    this.u.giCenter.value.copy(cube.position)
     this.nature.selectPass(2)
-    if(this.force||Math.abs(this.probeMark-d)>10){
-      cube.update(this.r,this.scene)
-      this.nextFace=0
-    }else{
-      const k=[2,4,0,5,2,1,4,3][this.nextFace]
-      cube.updateMatrixWorld()
-      this.r.setRenderTarget(this.cubeTarget,k)
-      this.r.render(this.scene,cube.children[k])
-      this.nextFace=(this.nextFace+1)%8
+    // The diffuse probe shares this cube target. Unbind it while writing
+    // a face so WebGL never samples from the active render attachment.
+    const giProbe=this.u.giProbe.value
+    this.u.giProbe.value=null
+    try{
+      if(this.force||Math.abs(this.probeMark-d)>10){
+        cube.update(this.r,this.scene)
+        this.nextFace=0
+      }else{
+        const k=[2,4,0,5,2,1,4,3][this.nextFace]
+        cube.updateMatrixWorld()
+        this.r.setRenderTarget(this.cubeTarget,k)
+        this.r.render(this.scene,cube.children[k])
+        this.nextFace=(this.nextFace+1)%8
+      }
+      this.probeMark=d
+    }finally{
+      this.u.giProbe.value=giProbe
+      this.u.passId.value=0
     }
-    this.probeMark=d
-    this.u.passId.value=0
   }
   mirror(d){
     const u=this.u,cam=this.camera,c=this.mirrorCamera
@@ -593,6 +605,7 @@ export class Renderer {
     this.updateTraffic(s,orbit,shutter)
     this.rival.update(s,orbit,this.look.rear)
     this.precipitation.update(s,this.camera,this.mainTarget.height)
+    this.snowfall.update(this.camera,this.mainTarget.height)
     this.leaves.update(s,this.camera.position)
     this.trails.update(s,this.car,this.trafficPool)
     this.crashes.update(s,this.car,this.trafficLookup)

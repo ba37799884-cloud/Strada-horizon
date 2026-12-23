@@ -1,5 +1,14 @@
 import * as T from 'three'
 
+const TAU=Math.PI*2
+
+// Match the four compass captures in public/surface/treeline.webp.
+// The view vector points from the tree toward the active camera.
+export function impostorViewIndex(treeYaw,viewX,viewZ){
+  const viewYaw=Math.atan2(viewX,viewZ)
+  return ((Math.floor((viewYaw-treeYaw)*4/TAU+.5)+32)%4+4)%4
+}
+
 // Compound terminal shoots are individual four-corner branches. Tiny
 // independent rotations are authored in Passo.blend. Keep their attachment
 // points, pigment and axis identical for the hero and middle distances.

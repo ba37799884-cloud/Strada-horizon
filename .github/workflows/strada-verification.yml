@@ -1,0 +1,61 @@
+name: Strada verification
+
+on:
+  push:
+    branches:
+      - main
+      - stability-performance-upgrades
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strada-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22'
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Install GLSL validator
+        run: sudo apt-get update && sudo apt-get install -y glslang-tools
+
+      - name: Verify shader programs
+        run: npm run verify:shaders
+
+      - name: Verify route data
+        run: npm run verify:route
+
+      - name: Build production website and portable package
+        run: npm run portable
+
+      - name: Verify portable output
+        run: npm run verify:portable
+
+      - name: Check canopy data
+        run: node tools/check-canopy.mjs
+
+      - name: Check road signs
+        run: node tools/check-signs.mjs long
+
+      - name: Check audio assets
+        run: node tools/check-audio.mjs --quick
+

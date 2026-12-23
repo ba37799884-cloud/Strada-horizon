@@ -201,15 +201,15 @@ function wiperChecks(){
     if(p[40])stops.push(p[40])
   }
   // Idle view at 15 fps. Complete the last return stroke on wet asphalt.
-  for(let i=0;i<53;i++)frame(i/15,521,i<=33?2:1)
-  assert.deepEqual(stops,[1,-1,1,-1,1,-2])
+  for(let i=0;i<53;i++)frame(i/15,521,i<=33?5:1)
+  assert.deepEqual(stops,[1,-1,1,-1,1,-2],`wiper transitions: rain=${s.rain}, phase=${sonic.blade}, bladeTime=${sonic.bladeTime}, cockpit=${sonic.cockpit}, weather=${sonic.packet[37]}, time=${s.time}`)
   assert.equal(sonic.blade,0)
-  assert(sonic.packet[5]>.99&&!sonic.packet[37],'After-rain surface')
+  assert(sonic.packet[5]<.01&&!sonic.packet[37],'Sunny preset should stop rain and clear the road film')
   // Cover, camera changes, a repair, a clock reset, variable rainfall.
   stops.length=0
   for(let i=0;i<139;i++){
     if(i===90){sonic.reset();glass.repair()}
-    frame(8+i/36,1392+i*2,2,i>27&&i<47?0:4)
+    frame(8+i/36,1392+i*2,5,i>27&&i<47?0:4)
     if(i===70)assert.equal(sonic.packet[37],0,'Tunnel roof')
   }
   frame(0,4065,0)

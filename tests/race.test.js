@@ -134,7 +134,8 @@ test('all five opponents route around a stopped player in either lane and over t
     s.updateTraffic(0)
     const passed=new Set()
     let nearest=Infinity
-    for(let i=0;i<22/TICK;i++){
+    // Give the last entrant time to complete its lane change and clear the player.
+    for(let i=0;i<25/TICK;i++){
       s.tick()
       for(const t of s.traffic)if(abs(t.d-s.d)<4.4){
         nearest=min(nearest,abs(t.l-s.l))

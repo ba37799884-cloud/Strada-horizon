@@ -11,7 +11,7 @@ varying vec3 P,N,Vcolor;
 varying vec2 coord;
 varying vec4 vMode;
 varying float keep;
-uniform float clock,passId,woodScale,woodRear,odometer;
+uniform float clock,passId,woodScale,woodRear,odometer,wind;
 uniform vec3 playerPos;
 uniform vec2 woodAnchor;
 uniform vec4 woodRange;
@@ -112,8 +112,19 @@ void main(){
     }
   }
   if(proxy){
+    // The atlas stores four measured views per species. Select the
+    // nearest captured view from the actual camera direction instead of
+    // freezing every distant crown to the road direction used at scatter
+    // time. Keep the authored orientation for depth/shadow submissions.
     float tile=instanceMatrix[1].w;
-    vec2 grid=vec2(mod(tile,4.),4.-floor(tile*.25));
+    float species=floor(tile*.25);
+    float viewIndex=mod(tile,4.);
+    #ifndef DEPTH
+      float viewYaw=atan(cameraPosition.x-q.x,cameraPosition.z-q.z);
+      float treeYaw=atan(m[2].x,m[2].z);
+      viewIndex=mod(floor((viewYaw-treeYaw)*.63661977+.5)+32.,4.);
+    #endif
+    vec2 grid=vec2(viewIndex,4.-species);
     // Measured living extents for all four directions of each species.
     // Clip transparent sky around the leaders before rasterisation.
     float broad=uv.y<.01?.268:uv.y<.17?.305:uv.y<.49?1.:uv.y<.78?.973:.741;
@@ -135,8 +146,8 @@ void main(){
     if(info.w>0.&&abs(info.x-3.)>.21){
       float a=sin(dot(q.xz,vec2(.651,.159))+clock*1.35)+.5*sin(q.z*.13-clock*2.83);
       float b=sin(dot(position,vec3(.385,1.28,.627))+clock*1.31);
-      p.x+=(a*.021+b*.011)*info.w;
-      p.z+=(a*.011-b*.008)*info.w;
+      p.x+=(a*.021+b*.011)*info.w*(.32+wind*1.85);
+      p.z+=(a*.011-b*.008)*info.w*(.32+wind*1.85);
     }
   #endif
     local=m*p;
