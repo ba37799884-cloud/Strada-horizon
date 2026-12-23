@@ -143,7 +143,7 @@ test('all five opponents route around a stopped player in either lane and over t
     }
     assert.ok(nearest>2.3)
     assert.equal(passed.size,5)
-    assert.ok(s.traffic.every(t=>t.d>s.d+18),JSON.stringify({player:{d:s.d,l:s.l},traffic:s.traffic.map(t=>({grid:t.grid,d:t.d,l:t.l,speed:t.speed,sideVel:t.sideVel,yaw:t.yaw,rot:t.rot,gear:t.gear,throttle:t.throttle,brake:t.brake,targetSpeed:t.targetSpeed,targetLane:t.targetLane,delay:t.delay,repairs:t.repairs,wrecked:t.wrecked,finished:t.finished}))}))
+    assert.ok(s.traffic.every(t=>t.d>s.d+18),JSON.stringify({player:{d:s.d,l:s.l},traffic:s.traffic.map(t=>({grid:t.grid,d:t.d,l:t.l,speed:t.speed,sideVel:t.sideVel,yaw:t.yaw,rot:t.rot,gear:t.gear,throttle:t.throttle,brake:t.brake,targetSpeed:t.targetSpeed,targetLane:t.targetLane,delay:t.delay,repairs:t.repairs,engineDamage:t.engineDamage,bodyWear:t.bodyWear,scrape:t.scrape,grinding:t.grinding,rpm:t.rpm,driveLoad:t.driveLoad,tyreDamage:t.tyreDamage,wheelGrip:t.ride?.wheels?.map(w=>w.grip),wrecked:t.wrecked,finished:t.finished}))}))
     assert.ok(!events.some(e=>e.kind==='impact'))
     assert.equal(s.race.place,6)
   }
