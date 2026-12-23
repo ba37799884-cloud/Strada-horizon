@@ -83,7 +83,8 @@ export class Rainfall{
     mesh.visible=rate>.008
     if(!mesh.visible)return
     const a=heading(s.d)+s.yaw,b=Math.sin(a),c=Math.cos(a),v=s.vel||0,t=s.sideVel||0
-    u.windApparent.value.set(b*v+c*t,grade(s.d)*v,-c*v+b*t)
+    const gust=(u.wind?.value||0)*3.2
+    u.windApparent.value.set(b*v+c*t+c*gust,grade(s.d)*v,-c*v+b*t-b*gust)
     const p=cam.position
     u.viewerCell.value.set(p.x%32,p.y%16,p.z%32)
     u.resolutionY.value=h
