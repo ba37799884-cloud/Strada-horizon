@@ -74,7 +74,7 @@ vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4
 const roadFrag=/*glsl*/`
 uniform sampler2D chip,weather,mirrorMap;
 uniform mat4 mirrorVP;
-uniform float damp,rain;
+uniform float damp,rain,snow;
 // Expanding capillary waves in the standing water, measured in metres.
 // Cells carry independent phases and move the epicentre on every stroke.
 vec2 rings(vec2 p,float t){
@@ -195,6 +195,11 @@ void main(){
   }
   float seal=1.-smoothstep(.006,.015,abs(x-4.106));
   base*=1.-.15*seal;
+  float snowGrain=smoothstep(.19,.82,top.r*.61+shape.z*.29+fine*.1);
+  float snowCover=snow*snowGrain*(1.-shoulder*.32);
+  base=mix(base,vec3(.76,.805,.84)+grain*.055,snowCover*.58);
+  puddle*=1.-snow*.94;
+  moisture*=1.-snow*.62;
   float occlusion=1.-.44*smoothstep(3.96,4.588,lane)-.109*shoulder;
   float ao;
   vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],ao);
