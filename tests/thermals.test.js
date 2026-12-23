@@ -215,7 +215,8 @@ test('A high-speed stop can visibly heat the surface before the pads fade',()=>{
 test('Climate change, elevation, route reset, repair and replacements initialize correctly',()=>{
   const s=rig()
   const seaLevel=s.ride.ambientC
-  s.weather=2
+  // Heavy rain and high elevation should cool the ambient brake model.
+  s.weather=5
   s.reset(17260)
   assert.ok(s.ride.ambientC<seaLevel-5)
   function cool(){
