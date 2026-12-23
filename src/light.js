@@ -27,7 +27,7 @@ export class LightRig {
     this.u={...textures,timedRun:U(0),sun:U(V()),keyLight:U(V()),bounce:U(V()),mist:U(V()),
       shadeVP:U(M()), shadeDepth:U(null), shadePixel:U(1/2048), passId:U(0),
       shadeLastVP:U(M()), shadeLast:U(null), shadeHistory:U(0),
-      probe:U(null),mirrorMap:U(null), mirrorVP:U(M()),
+      probe:U(null),giProbe:U(null),giStrength:U(.11),mirrorMap:U(null), mirrorVP:U(M()),
       terrainReach:U(new T.Vector2(930,467)),
       clock:U(0),dusk:U(0),seaGate:U(0),waterLevel:U(0),rangeShift:U(0),
       damp:U(1), rain:U(0), rainCloud:U(0), canopySample:U(new T.Vector2()),under:U(0), tunnelHue:U(V(.98,.90,.76)), odometer:U(0), forest:U(0), sight:U(650),
@@ -84,6 +84,8 @@ export function snapShadow(camera,width,height){
 }
 export const common=/*glsl*/`
 uniform vec3 sun, keyLight, bounce, mist, eyePos, playerPos, playerDir;
+uniform samplerCube giProbe;
+uniform float giStrength;
 uniform sampler2DShadow shadeDepth,shadeLast;
 uniform mat4 shadeLastVP;
 uniform float shadeHistory;
@@ -107,7 +109,20 @@ vec3 aerial(vec3 col,vec3 p){
   return mix(col,fogTint(ray/max(.001,dist)),haze+falloff*(1.-haze)*.56);
 }
 vec3 ambientLight(vec3 n,vec3 p){
-  return bounce*(.847+.306*n.y+.055*n.x)*mix(1.,.452,under);
+  vec3 ambient=bounce*(.847+.306*n.y+.055*n.x)*mix(1.,.452,under);
+  // A small moving radiance probe adds nearby surface colour to the
+  // broad sky bounce. It is disabled while rendering the probe itself,
+  // preventing recursive feedback from one cube-map face into another.
+  float proximity=1.-smoothstep(9.,52.,length(p-playerPos));
+  if(passId<1.5&&giStrength>.001&&proximity>.001){
+    vec3 tangent=safeNorm(cross(n,abs(n.y)<.92?vec3(0.,1.,0.):vec3(1.,0.,0.)));
+    vec3 side=safeNorm(cross(n,tangent));
+    vec3 irradiance=textureCube(giProbe,n).rgb*.5;
+    irradiance+=textureCube(giProbe,safeNorm(n+tangent*.72)).rgb*.25;
+    irradiance+=textureCube(giProbe,safeNorm(n-tangent*.72)).rgb*.25;
+    ambient+=irradiance*(giStrength*proximity);
+  }
+  return ambient;
 }
 float coverageAt(sampler2DShadow atlas,vec3 s){
   float g=max(abs(s.x-.5),abs(s.y-.5));
