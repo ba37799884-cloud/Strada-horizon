@@ -112,8 +112,19 @@ void main(){
     }
   }
   if(proxy){
+    // The atlas stores four measured views per species. Select the
+    // nearest captured view from the actual camera direction instead of
+    // freezing every distant crown to the road direction used at scatter
+    // time. Keep the authored orientation for depth/shadow submissions.
     float tile=instanceMatrix[1].w;
-    vec2 grid=vec2(mod(tile,4.),4.-floor(tile*.25));
+    float species=floor(tile*.25);
+    float viewIndex=mod(tile,4.);
+    #ifndef DEPTH
+      float viewYaw=atan(cameraPosition.x-q.x,cameraPosition.z-q.z);
+      float treeYaw=atan(m[2].x,m[2].z);
+      viewIndex=mod(floor((viewYaw-treeYaw)*.63661977+.5)+32.,4.);
+    #endif
+    vec2 grid=vec2(viewIndex,4.-species);
     // Measured living extents for all four directions of each species.
     // Clip transparent sky around the leaders before rasterisation.
     float broad=uv.y<.01?.268:uv.y<.17?.305:uv.y<.49?1.:uv.y<.78?.973:.741;
