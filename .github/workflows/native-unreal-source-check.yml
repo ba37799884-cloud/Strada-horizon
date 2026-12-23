@@ -1,0 +1,63 @@
+name: Native Unreal source checks
+
+on:
+  push:
+    branches: [native-unreal5-foundation]
+    paths:
+      - "NativeUnreal/**"
+      - ".github/workflows/native-unreal-source-check.yml"
+  pull_request:
+    paths:
+      - "NativeUnreal/**"
+      - ".github/workflows/native-unreal-source-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Unreal project descriptor and source layout
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("NativeUnreal")
+          project = root / "STRADAUnreal.uproject"
+          data = json.loads(project.read_text(encoding="utf-8"))
+          assert data["FileVersion"] == 3
+          assert data["EngineAssociation"] == "5.6"
+          assert any(m["Name"] == "STRADAUnreal" for m in data["Modules"])
+          enabled = {p["Name"] for p in data.get("Plugins", []) if p.get("Enabled")}
+          assert {"ChaosVehiclesPlugin", "EnhancedInput"} <= enabled
+
+          required = [
+              "Config/DefaultEngine.ini",
+              "Config/DefaultGame.ini",
+              "Source/STRADAUnreal/STRADAUnreal.Build.cs",
+              "Source/STRADAUnreal/STRADAUnreal.Target.cs",
+              "Source/STRADAUnreal/STRADAUnrealEditor.Target.cs",
+              "Source/STRADAUnreal/Private/STRADAUnreal.cpp",
+              "Source/STRADAUnreal/Public/STRADAGameModeBase.h",
+              "Source/STRADAUnreal/Private/STRADAGameModeBase.cpp",
+          ]
+          missing = [p for p in required if not (root / p).is_file()]
+          assert not missing, f"Missing required files: {missing}"
+
+          engine = (root / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
+          for setting in (
+              "r.DynamicGlobalIlluminationMethod=1",
+              "r.ReflectionMethod=1",
+              "r.Shadow.Virtual.Enable=1",
+              "r.Nanite.ProjectEnabled=1",
+          ):
+              assert setting in engine, f"Missing renderer setting: {setting}"
+
+          print("Native Unreal project descriptor and source layout validated.")
+          PY
+      - name: Check whitespace and patch integrity
+        run: git diff --check
