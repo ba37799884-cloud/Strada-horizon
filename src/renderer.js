@@ -201,6 +201,7 @@ export class Renderer {
     this.cubeTarget=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
     this.cubeCam=new T.CubeCamera(.11,1300,this.cubeTarget)
     this.u.probe.value=this.cubeTarget.texture
+    this.u.giProbe.value=this.cubeTarget.texture
     this.cubeCam.layers.enable(1)
     this.cubeCam.layers.enable(3)
     this.data[0]=data
@@ -276,6 +277,7 @@ export class Renderer {
     if(!adaptive&&this.adaptive&&this.sunCache.resolution!==view.shadow)this.force=true
     this.adaptive=adaptive
     const {paint:size,atlas}=effectPlan(view,scale,adaptive)
+    this.u.giStrength.value=Math.max(.035,Math.min(.14,.045+scale*.095))*(adaptive?.84:1)
     this.sunCache.resolution=atlas
     if(this.cubeTarget.width!==size){
       this.cubeTarget.setSize(size,size)
