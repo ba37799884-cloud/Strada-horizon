@@ -62,18 +62,18 @@ export class LightRig {
     u.keyLight.value.set(mix(1.09,1.22,a),mix(.94,.639,a),mix(.71,.32,a))
     u.bounce.value.set(mix(.465,.378,a),mix(.495,.341,a),mix(.547,.39,a))
     u.mist.value.set(mix(.728,.803,a),mix(.805,.623,a),mix(.871,.571,a))
+    if(cover>0){
+      const k=u.keyLight.value,b=u.bounce.value,m=u.mist.value
+      k.multiplyScalar(1-.933*cover)
+      b.set(mix(b.x,.489-a*.079,cover),mix(b.y,.541-a*.131,cover),mix(b.z,.593-a*.151,cover))
+      m.set(mix(m.x,.566-a*.107,cover),mix(m.y,.625-a*.159,cover),mix(m.z,.675-a*.171,cover))
+    }
     if(this.local.storm>.001){
       const pulse=Math.max(0,Math.sin(time*.73+Math.sin(time*.11)*1.7))
       const flash=Math.pow(pulse,38)*this.local.storm
       u.keyLight.value.addScalar(flash*1.8)
       u.bounce.value.addScalar(flash*.92)
       u.mist.value.addScalar(flash*.45)
-    }
-    if(cover>0){
-      const k=u.keyLight.value,b=u.bounce.value,m=u.mist.value
-      k.multiplyScalar(1-.933*cover)
-      b.set(mix(b.x,.489-a*.079,cover),mix(b.y,.541-a*.131,cover),mix(b.z,.593-a*.151,cover))
-      m.set(mix(m.x,.566-a*.107,cover),mix(m.y,.625-a*.159,cover),mix(m.z,.675-a*.171,cover))
     }
     u.under.value=tunnelShade(d)
     u.odometer.value=d
