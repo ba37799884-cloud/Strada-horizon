@@ -141,6 +141,7 @@ export class Strada {
     })
     canvas.addEventListener('webglcontextrestored',()=>{
       this.runtimeFault=null
+      if(!staging)requestAnimationFrame(this.frame)
       game.force=true
       this.workTimer=new WorkTimer(game.r.getContext())
       this.lost=false;this.last=0
@@ -396,8 +397,9 @@ export class Strada {
     this.resetStats()
   }
   frame(now){
+    if(this.runtimeFault)return
     requestAnimationFrame(this.frame)
-    if(document.hidden||this.lost||this.saving||this.runtimeFault)return
+    if(document.hidden||this.lost||this.saving)return
     try{
     const s=this.state,g=this.game
     const seconds=this.last?(now-this.last)*.001:0
