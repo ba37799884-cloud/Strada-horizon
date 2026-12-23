@@ -519,6 +519,7 @@ export class Renderer {
     this.visible(d,106,144)
     const cube=this.cubeCam
     cube.position.copy(this.car.position);cube.position.y+=1.224
+    this.u.giCenter.value.copy(cube.position)
     this.nature.selectPass(2)
     // The diffuse probe shares this cube target. Unbind it while writing
     // a face so WebGL never samples from the active render attachment.
