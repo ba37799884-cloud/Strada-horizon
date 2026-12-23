@@ -202,7 +202,7 @@ function wiperChecks(){
   }
   // Idle view at 15 fps. Complete the last return stroke on wet asphalt.
   for(let i=0;i<53;i++)frame(i/15,521,i<=33?5:1)
-  assert.deepEqual(stops,[1,-1,1,-1,1,-2])
+  assert.deepEqual(stops,[1,-1,1,-1,1,-2],`wiper transitions: rain=${s.rain}, phase=${sonic.blade}, bladeTime=${sonic.bladeTime}, cockpit=${sonic.cockpit}, weather=${sonic.packet[37]}, time=${s.time}`)
   assert.equal(sonic.blade,0)
   assert(sonic.packet[5]<.01&&!sonic.packet[37],'Sunny preset should stop rain and clear the road film')
   // Cover, camera changes, a repair, a clock reset, variable rainfall.
