@@ -19,12 +19,14 @@ import {HUD} from './hud.js'
 import {Menu} from './menu.js'
 import {Duo} from './duo.js'
 import {AudioDirector,tracks} from './audio.js'
+import {readSettings,writeSettings} from './save-store.js'
 
 const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
 const canvas=document.getElementById('world')
 const loader=document.getElementById('load')
 const saveKey='strada-passo-sera-1'
+const saveBackupKey='strada-passo-sera-1-backup'
 function settings(){
   const p={
     sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -33,7 +35,7 @@ function settings(){
   }
   if(staging)return p
   let data
-  try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
+  try{data=readSettings(localStorage,saveKey,saveBackupKey)}catch{}
   if(!data)return p
   const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:2,weather:10,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
@@ -169,7 +171,7 @@ export class Strada {
     window.show()
   }
   save(){
-    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify(this.prefs))}catch{}
+    if(!staging)try{writeSettings(localStorage,saveKey,saveBackupKey,this.prefs)}catch{}
   }
   invalidate(){this.dirty=true}
   clearInput(){this.pacer.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
