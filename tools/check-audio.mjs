@@ -201,7 +201,7 @@ function wiperChecks(){
     if(p[40])stops.push(p[40])
   }
   // Idle view at 15 fps. Complete the last return stroke on wet asphalt.
-  for(let i=0;i<53;i++)frame(i/15,521,i<=33?2:1)
+  for(let i=0;i<53;i++)frame(i/15,521,i<=33?5:1)
   assert.deepEqual(stops,[1,-1,1,-1,1,-2])
   assert.equal(sonic.blade,0)
   assert(sonic.packet[5]>.99&&!sonic.packet[37],'After-rain surface')
@@ -209,7 +209,7 @@ function wiperChecks(){
   stops.length=0
   for(let i=0;i<139;i++){
     if(i===90){sonic.reset();glass.repair()}
-    frame(8+i/36,1392+i*2,2,i>27&&i<47?0:4)
+    frame(8+i/36,1392+i*2,5,i>27&&i<47?0:4)
     if(i===70)assert.equal(sonic.packet[37],0,'Tunnel roof')
   }
   frame(0,4065,0)
