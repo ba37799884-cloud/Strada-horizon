@@ -520,18 +520,26 @@ export class Renderer {
     const cube=this.cubeCam
     cube.position.copy(this.car.position);cube.position.y+=1.224
     this.nature.selectPass(2)
-    if(this.force||Math.abs(this.probeMark-d)>10){
-      cube.update(this.r,this.scene)
-      this.nextFace=0
-    }else{
-      const k=[2,4,0,5,2,1,4,3][this.nextFace]
-      cube.updateMatrixWorld()
-      this.r.setRenderTarget(this.cubeTarget,k)
-      this.r.render(this.scene,cube.children[k])
-      this.nextFace=(this.nextFace+1)%8
+    // The diffuse probe shares this cube target. Unbind it while writing
+    // a face so WebGL never samples from the active render attachment.
+    const giProbe=this.u.giProbe.value
+    this.u.giProbe.value=null
+    try{
+      if(this.force||Math.abs(this.probeMark-d)>10){
+        cube.update(this.r,this.scene)
+        this.nextFace=0
+      }else{
+        const k=[2,4,0,5,2,1,4,3][this.nextFace]
+        cube.updateMatrixWorld()
+        this.r.setRenderTarget(this.cubeTarget,k)
+        this.r.render(this.scene,cube.children[k])
+        this.nextFace=(this.nextFace+1)%8
+      }
+      this.probeMark=d
+    }finally{
+      this.u.giProbe.value=giProbe
+      this.u.passId.value=0
     }
-    this.probeMark=d
-    this.u.passId.value=0
   }
   mirror(d){
     const u=this.u,cam=this.camera,c=this.mirrorCamera
