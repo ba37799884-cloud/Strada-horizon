@@ -1,0 +1,17 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.6",
+  "Category": "Games",
+  "Description": "Native Unreal Engine foundation for STRADA.",
+  "Modules": [
+    {
+      "Name": "STRADAUnreal",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    { "Name": "ChaosVehiclesPlugin", "Enabled": true },
+    { "Name": "EnhancedInput", "Enabled": true }
+  ]
+}
