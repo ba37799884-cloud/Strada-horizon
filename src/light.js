@@ -116,7 +116,6 @@ vec3 ambientLight(vec3 n,vec3 p){
   float proximity=1.-smoothstep(9.,52.,length(p-playerPos));
   if(passId<1.5&&giStrength>.001&&proximity>.001){
     vec3 tangent=safeNorm(cross(n,abs(n.y)<.92?vec3(0.,1.,0.):vec3(1.,0.,0.)));
-    vec3 side=safeNorm(cross(n,tangent));
     vec3 irradiance=textureCube(giProbe,n).rgb*.5;
     irradiance+=textureCube(giProbe,safeNorm(n+tangent*.72)).rgb*.25;
     irradiance+=textureCube(giProbe,safeNorm(n-tangent*.72)).rgb*.25;
