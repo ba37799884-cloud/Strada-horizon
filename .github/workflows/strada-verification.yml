@@ -38,6 +38,9 @@ jobs:
       - name: Verify route data
         run: npm run verify:route
 
+      - name: Build production website and portable package
+        run: npm run portable
+
       - name: Verify portable output
         run: npm run verify:portable
 
@@ -50,5 +53,3 @@ jobs:
       - name: Check audio assets
         run: node tools/check-audio.mjs --quick
 
-      - name: Build production website
-        run: npm run build
