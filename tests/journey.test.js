@@ -17,7 +17,7 @@ function storage(seed={}){
 function withStorage(store,fn){
   const previous=globalThis.localStorage
   globalThis.localStorage=store
-  try{return fn()}finally{
+  try{return fn(store)}finally{
     if(previous===undefined)delete globalThis.localStorage
     else globalThis.localStorage=previous
   }
