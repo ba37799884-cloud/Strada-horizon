@@ -11,7 +11,7 @@ varying vec3 P,N,Vcolor;
 varying vec2 coord;
 varying vec4 vMode;
 varying float keep;
-uniform float clock,passId,woodScale,woodRear,odometer;
+uniform float clock,passId,woodScale,woodRear,odometer,wind;
 uniform vec3 playerPos;
 uniform vec2 woodAnchor;
 uniform vec4 woodRange;
@@ -146,8 +146,8 @@ void main(){
     if(info.w>0.&&abs(info.x-3.)>.21){
       float a=sin(dot(q.xz,vec2(.651,.159))+clock*1.35)+.5*sin(q.z*.13-clock*2.83);
       float b=sin(dot(position,vec3(.385,1.28,.627))+clock*1.31);
-      p.x+=(a*.021+b*.011)*info.w;
-      p.z+=(a*.011-b*.008)*info.w;
+      p.x+=(a*.021+b*.011)*info.w*(.72+wind*1.35);
+      p.z+=(a*.011-b*.008)*info.w*(.72+wind*1.35);
     }
   #endif
     local=m*p;
