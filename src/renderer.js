@@ -25,7 +25,7 @@ import {RoadBands} from './road-bands.js'
 import {vehicleData,Motor,lineup} from './motor.js'
 import {ContactTrails} from './contact-trails.js'
 import {Leaves} from './leaves.js'
-import {Rainfall} from './weather.js'
+import {Rainfall,Snowfall} from './weather.js'
 import {CrashFX} from './crash-fx.js'
 import {loadVillages} from './villages.js'
 import {SunCache} from './sun-cache.js'
@@ -149,6 +149,7 @@ export class Renderer {
     this.trails=new ContactTrails(this.scene,this.u)
     this.leaves=new Leaves(this.scene,this.u)
     this.precipitation=new Rainfall(this.scene,this.u)
+    this.snowfall=new Snowfall(this.scene,this.u)
     this.crashes=new CrashFX(this.scene,this.u)
     this.u.crashLight={value:this.crashes.heat}
     const [villages,bridges,basin,cockpit,tunnels,funivia,stella,forte,wings,porto,ivy,sprigs,cascade,observatory,timing,understory,relief,strata,bankBeds,crinale,lampGlass,coast]=await Promise.all([
@@ -604,6 +605,7 @@ export class Renderer {
     this.updateTraffic(s,orbit,shutter)
     this.rival.update(s,orbit,this.look.rear)
     this.precipitation.update(s,this.camera,this.mainTarget.height)
+    this.snowfall.update(this.camera,this.mainTarget.height)
     this.leaves.update(s,this.camera.position)
     this.trails.update(s,this.car,this.trafficPool)
     this.crashes.update(s,this.car,this.trafficLookup)
