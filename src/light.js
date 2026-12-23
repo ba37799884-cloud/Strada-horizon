@@ -30,7 +30,7 @@ export class LightRig {
       probe:U(null),giProbe:U(null),giCenter:U(V()),giStrength:U(.11),mirrorMap:U(null), mirrorVP:U(M()),
       terrainReach:U(new T.Vector2(930,467)),
       clock:U(0),dusk:U(0),seaGate:U(0),waterLevel:U(0),rangeShift:U(0),
-      damp:U(1), rain:U(0), rainCloud:U(0), canopySample:U(new T.Vector2()),under:U(0), tunnelHue:U(V(.98,.90,.76)), odometer:U(0), forest:U(0), sight:U(650),
+      damp:U(1), rain:U(0), rainCloud:U(0), weatherFog:U(0), snow:U(0), storm:U(0), canopySample:U(new T.Vector2()),under:U(0), tunnelHue:U(V(.98,.90,.76)), odometer:U(0), forest:U(0), sight:U(650),
       eyePos:U(V()),playerPos:U(V()),playerDir:U(V()), brakePower:U(0),lampsOn:U(0),wind:U(0),
       lampOutput:U(lampField()),
       cars:U(Array.from({length:6},()=>new T.Vector4(1e4,0,1e4,0))),
@@ -47,6 +47,10 @@ export class LightRig {
     u.rain.value=rain
     u.damp.value=wetness
     u.rainCloud.value=cover
+    u.weatherFog.value=this.local.fog||0
+    u.wind.value=this.local.wind||0
+    u.snow.value=this.local.snow||0
+    u.storm.value=this.local.storm||0
     const a=this.style==='sunset'?1:this.style==='journey'?smooth(12500,23500,d):0
     const az=-.536
     const h=mix(.206,.062,a)
@@ -92,7 +96,7 @@ uniform mat4 shadeLastVP;
 uniform float shadeHistory;
 uniform sampler2D fields;
 uniform mat4 shadeVP;
-uniform float shadePixel,passId,dusk,clock,rangeShift,under,sight,forest,rainCloud;
+uniform float shadePixel,passId,dusk,clock,rangeShift,under,sight,forest,rainCloud,weatherFog;
 float sat(float x){return clamp(x,0.,1.);}
 float sq(float x){return x*x;}
 vec3 safeNorm(vec3 x){return x*inversesqrt(max(1.e-8,dot(x,x)));}
@@ -104,10 +108,11 @@ vec3 fogTint(vec3 v){
 vec3 aerial(vec3 col,vec3 p){
   vec3 ray=p-cameraPosition;
   float dist=length(ray);
-  float thick=.00082+forest*.00197+rainCloud*.00581;
+  float thick=.00082+forest*.00197+rainCloud*.00581+weatherFog*.0095;
   float haze=1.-exp(-dist*thick);
   float falloff=smoothstep(.64,1.,dist/sight);
-  return mix(col,fogTint(ray/max(.001,dist)),haze+falloff*(1.-haze)*.56);
+  float weatherHaze=weatherFog*(.28+.72*smoothstep(12.,420.,dist));
+  return mix(col,fogTint(ray/max(.001,dist)),clamp(haze+falloff*(1.-haze)*.56+weatherHaze,0.,.97));
 }
 vec3 ambientLight(vec3 n,vec3 p){
   vec3 ambient=bounce*(.847+.306*n.y+.055*n.x)*mix(1.,.452,under);
