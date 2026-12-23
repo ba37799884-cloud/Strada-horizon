@@ -146,8 +146,8 @@ void main(){
     if(info.w>0.&&abs(info.x-3.)>.21){
       float a=sin(dot(q.xz,vec2(.651,.159))+clock*1.35)+.5*sin(q.z*.13-clock*2.83);
       float b=sin(dot(position,vec3(.385,1.28,.627))+clock*1.31);
-      p.x+=(a*.021+b*.011)*info.w*(.72+wind*1.35);
-      p.z+=(a*.011-b*.008)*info.w*(.72+wind*1.35);
+      p.x+=(a*.021+b*.011)*info.w*(.32+wind*1.85);
+      p.z+=(a*.011-b*.008)*info.w*(.32+wind*1.85);
     }
   #endif
     local=m*p;

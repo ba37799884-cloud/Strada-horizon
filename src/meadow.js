@@ -71,7 +71,7 @@ export function meadowMaterial(u){
       varying vec3 P,C,N;
       varying float ao;
       uniform vec3 playerPos;
-      uniform float clock,grassRange;
+      uniform float clock,grassRange,wind;
       void main(){
         vec3 root=instanceMatrix[3].xyz;
         float range=length(root.xz-playerPos.xz);
@@ -80,7 +80,8 @@ export function meadowMaterial(u){
         float tide=sin(.617*root.z+.432*root.x+clock*2.85);
         float gust=sin(.781*root.x+.232*root.z-clock*1.67);
         float t=anatomy.y;
-        p.xz+=vec2(.014*tide+.023*gust,.012*gust)*t*t;
+        float windStrength=.45+wind*1.25;
+        p.xz+=vec2(.014*tide+.023*gust+wind*.035,.012*gust+wind*.018)*windStrength*t*t;
         P=root+p*tall;
         N=normalize(mat3(instanceMatrix)*normal);
         float flowers=instanceMatrix[0].w;
@@ -100,11 +101,18 @@ export function meadowMaterial(u){
     fragmentShader:common+/*glsl*/`
       varying vec3 P,C,N;
       varying float ao;
+      uniform float damp,snow;
       void main(){
         vec3 n=normalize(N);
         float lit=surfaceLight(P,vec3(0.,1.,0.));
         float scatter=.251+.536*abs(dot(n,sun))+.287*sunShaft(normalize(P-eyePos));
         vec3 c=C*(bounce*(.739+.181*abs(n.y))+keyLight*lit*scatter)*ao;
+        float snowCap=snow*smoothstep(.56,.96,ao)*(.55+.45*smoothstep(-.2,.65,n.y));
+        float wet=damp*(1.-snowCap);
+        c*=1.-wet*.075;
+        float sheen=pow(max(0.,dot(normalize(n+sun),normalize(cameraPosition-P))),28.);
+        c+=keyLight*sheen*wet*.105;
+        c=mix(c,vec3(.76,.83,.91)*(.72+.28*lit),snowCap*.88);
         gl_FragColor=vec4(aerial(c,P),1.);
       }
     `})
