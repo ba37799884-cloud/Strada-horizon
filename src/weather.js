@@ -90,3 +90,62 @@ export class Rainfall{
     mesh.geometry.instanceCount=Math.floor(this.capacity*rate)
   }
 }
+
+const snowVertex=/*glsl*/`
+  uniform float clock,snow,wind,resolutionY;
+  uniform vec3 viewerCell;
+  attribute vec4 seed;
+  varying vec2 uv0;
+  varying float intensity;
+  const vec3 dimensions=vec3(42.,22.,42.);
+  void main(){
+    float size=.35+fract(seed.x*71.31)*.65;
+    vec3 drift=vec3(.42+wind*1.8,-.62-seed.w*.5,.18+wind*.55);
+    vec3 offset=fract((seed.xyz+drift*clock*.34-viewerCell)/dimensions+.5)-.5;
+    vec3 center=mat3(viewMatrix)*(offset*dimensions);
+    float dist=length(center);
+    float fade=(1.-smoothstep(16.,30.,dist))*smoothstep(1.,4.,dist);
+    intensity=fade*snow*(.5+.5*size);
+    vec2 wobble=vec2(sin(clock*1.7+seed.x*6.28),cos(clock*1.2+seed.z*6.28))*.003;
+    vec3 eye=center+vec3(wobble.x,wobble.y,0.);
+    eye.xy+=position.xy*(.012*size);
+    gl_Position=projectionMatrix*vec4(eye,1.);
+    uv0=position.xy;
+  }
+`
+const snowFragment=/*glsl*/`
+  varying vec2 uv0;
+  varying float intensity;
+  void main(){
+    float r=length(uv0);
+    float flake=1.-smoothstep(.28,1.,r);
+    gl_FragColor=vec4(vec3(.78,.86,.94),intensity*flake*.82);
+  }
+`
+export class Snowfall{
+  constructor(scene,u){
+    const g=quad(),rnd=random(88421)
+    this.capacity=9200
+    const seeds=new Float32Array(this.capacity*4)
+    for(let i=0;i<seeds.length;i+=4){
+      seeds[i]=rnd()*42;seeds[i+1]=rnd()*22;seeds[i+2]=rnd()*42;seeds[i+3]=rnd()
+    }
+    g.setAttribute('seed',new T.InstancedBufferAttribute(seeds,4))
+    this.uniforms={...u,viewerCell:{value:new T.Vector3()},resolutionY:{value:1}}
+    const m=new T.ShaderMaterial({vertexShader:snowVertex,fragmentShader:snowFragment,
+      uniforms:this.uniforms,transparent:true,depthWrite:false,side:T.DoubleSide})
+    m.forceSinglePass=true
+    const mesh=this.mesh=new T.Mesh(g,m)
+    mesh.layers.set(2);mesh.name='Valley snowfall';mesh.frustumCulled=false;mesh.renderOrder=204
+    scene.add(mesh)
+  }
+  update(cam,h){
+    const u=this.uniforms,mesh=this.mesh,rate=u.snow.value
+    mesh.visible=rate>.008
+    if(!mesh.visible)return
+    const p=cam.position
+    u.viewerCell.value.set(p.x%42,p.y%22,p.z%42)
+    u.resolutionY.value=h
+    mesh.geometry.instanceCount=Math.floor(this.capacity*rate)
+  }
+}
