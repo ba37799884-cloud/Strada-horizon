@@ -23,4 +23,5 @@ test('the renderer shares its existing dynamic environment cube with diffuse GI'
   const source=await readFile(new URL('../src/renderer.js',import.meta.url),'utf8')
   assert.match(source,/this\.u\.probe\.value=this\.cubeTarget\.texture\s+this\.u\.giProbe\.value=this\.cubeTarget\.texture/)
   assert.match(source,/this\.u\.giStrength\.value=Math\.max\(\.035,Math\.min\(\.14,\.045\+scale\*\.095\)\)\*\(adaptive\?\.84:1\)/)
+  assert.match(source,/const giProbe=this\\.u\\.giProbe\\.value[\\s\\S]*this\\.u\\.giProbe\\.value=null[\\s\\S]*finally\\{[\\s\\S]*this\\.u\\.giProbe\\.value=giProbe/)
 })
