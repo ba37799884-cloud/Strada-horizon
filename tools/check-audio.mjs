@@ -204,7 +204,7 @@ function wiperChecks(){
   for(let i=0;i<53;i++)frame(i/15,521,i<=33?5:1)
   assert.deepEqual(stops,[1,-1,1,-1,1,-2])
   assert.equal(sonic.blade,0)
-  assert(sonic.packet[5]>.99&&!sonic.packet[37],'After-rain surface')
+  assert(sonic.packet[5]<.01&&!sonic.packet[37],'Sunny preset should stop rain and clear the road film')
   // Cover, camera changes, a repair, a clock reset, variable rainfall.
   stops.length=0
   for(let i=0;i<139;i++){
