@@ -294,7 +294,7 @@ export class Menu {
         trial:['One road. Six sectors.','Drive all '+km(24)+' to '+finishName+' against the clock. Traffic and cruise are off. Impacts and recoveries add time. The clock starts on throttle.','Start time trial','trialNow'],
         endRace:['Switch to free drive','End this race and continue from here in a repaired car.','Leave race','endRaceNow'],
         endTrial:['Switch to free drive','End this attempt and continue driving from here.','Leave time trial','endTrialNow'],
-        bookmark:[sections[Math.floor(mark/STAGE)].name,'Pick up at '+km(mark/1000)+' in the '+savedCar.name+'. You’ll start parked with a repaired car.','Continue drive','bookmarkNow'],
+        bookmark:[sections[Math.floor(mark/STAGE)].name,'Saved in the '+savedCar.name+'. You’ll start parked with a repaired car; a newer car selection stays selected.','Continue drive','bookmarkNow'],
         travel:[sections[this.choice||0].name,'Start a new drive here with your current car and paint.','Start drive','travelNow']
       }[this.page]
       const line=this.app.trial.target(p.rival)
@@ -518,7 +518,7 @@ export class Menu {
     if(name==='bookmarkNow'){
       const d=app.journey.option(s)
       if(d){
-        await app.select(app.journey.savedCar)
+        if(app.prefs.car===app.journey.savedCar)await app.select(app.journey.savedCar)
         app.restart(d,'drive')
       }else this.back()
       return
