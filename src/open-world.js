@@ -82,9 +82,11 @@ function makeForest(scene){
   const trunks=new T.InstancedMesh(trunkGeo,trunkMat,count)
   const crowns=new T.InstancedMesh(leafGeo,leafMat,count)
   const p=new V()
-  for(let i=0;i<count;i++){
+  let i=0
+  while(i<count){
     const d=-1120+rand()*4240
     const l=-142+rand()*690
+    if(Math.abs(l)<18)continue
     const scale=.72+rand()*.85
     groundPoint(d,l,0,p)
     tree.position.set(p.x,p.y,p.z)
@@ -103,6 +105,7 @@ function makeForest(scene){
     crowns.setMatrixAt(i,dummy.matrix)
     const tint=new T.Color().setHSL(.22+rand()*.055,.24+rand()*.18,.25+rand()*.13)
     crowns.setColorAt(i,tint)
+    i++
   }
   trunks.instanceMatrix.needsUpdate=true
   crowns.instanceMatrix.needsUpdate=true
