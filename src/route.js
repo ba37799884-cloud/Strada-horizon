@@ -3,6 +3,8 @@ export const {clamp,lerp}=MathUtils
 export const mix=lerp
 export const TAU=Math.PI*2
 export const LENGTH=24000, STAGE=4000, CHUNK=80, PAVE=4.25, RAIL=4.68
+// Initial free-drive area around Lago di Sera; race routes keep using LENGTH.
+export const FREE_ROAM_MIN=-1200, FREE_ROAM_MAX=3200
 export const sections=[
   {name:'Lago di Sera',label:'Lakeside',start:0},
   {name:'Bosco Verde',label:'Old forest',start:4000},
