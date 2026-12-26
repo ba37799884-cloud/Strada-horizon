@@ -17,7 +17,7 @@ import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
 import {Duo} from './duo.js'
-import {AudioDirector,tracks} from './audio.js'
+import {AudioDirector,tracks} from './audio.js'\nimport {showPlates} from './plates.js'
 
 const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
@@ -475,7 +475,13 @@ export class Strada {
 }
 
 async function start(){
-  const app=new Strada()
-  await app.prepare()
+  const release=showPlates(loader)
+  try{
+    const app=new Strada()
+    await app.prepare()
+  }finally{
+    release()
+  }
+  if(!staging)await playIntro()
 }
 export function launch(){return start().catch(fatal)}
