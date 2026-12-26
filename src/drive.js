@@ -3,7 +3,7 @@ import {stepCoat} from './patina.js'
 import {RailHistory} from './rails.js'
 import {resetRide} from './ride.js'
 import {lineup} from './motor.js'
-import {clamp,heading,stageAt,STAGE,LENGTH} from './route.js'
+import {clamp,heading,stageAt,STAGE,LENGTH,FREE_ROAM_MIN,FREE_ROAM_MAX} from './route.js'
 import {setup,resetChassis,setRatio,stepChassis,suspension} from './chassis.js'
 import {barrierContact,vehicleContact,mechanicalDamage,WRECK_DELTA_V} from './contact.js'
 import {resetTraffic,updateTraffic,cruiseControls} from './traffic.js'
@@ -67,7 +67,7 @@ export class Drive {
   }
   reset(distance=0,mode=this.mode){
     if(mode!=='pair')this.pair=null
-    const d=mode==='race'?0:clamp(distance,0,LENGTH)
+    const d=mode==='race'?0:mode==='drive'?clamp(distance,FREE_ROAM_MIN,FREE_ROAM_MAX):clamp(distance,0,LENGTH)
     this.hitHistory.clear()
     this.rails=new RailHistory()
     Object.assign(this,{mode,d,l:1.38,time:0,idle:0,penalty:0,runTime:0,peak:0,
@@ -102,8 +102,8 @@ export class Drive {
         if(t.wrecked)return abs(gap)<18
         return gap> -6.2&&gap<7.4+max(0,t.speed)*1.31
       })
-      if(!occupied||d<=0)break
-      d=max(0,d-2.65)
+      if(!occupied||d<=FREE_ROAM_MIN)break
+      d=max(FREE_ROAM_MIN,d-2.65)
     }
     const speed=this.wrecked?0:clamp(this.vel,0,9)
     this.d=d
