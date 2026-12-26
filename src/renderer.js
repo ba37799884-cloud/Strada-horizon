@@ -128,11 +128,25 @@ export class Renderer {
     this.landscape=new Landscape()
     this.landscape.warm(0)
     let count=0
-    const notify=()=>this.report?.(++count/(surfaceFiles.length+26))
+    const notify=()=>this.report?.(++count/(surfaceFiles.length+28))
+    // Never leave the opening screen silently frozen if one startup asset
+    // fails to arrive. Name each parallel task so the error screen identifies it.
+    const bounded=(name,promise)=>new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('Timed out loading '+name)),25000)
+      Promise.resolve(promise).then(value=>{
+        clearTimeout(timer);resolve(value)
+      },error=>{
+        clearTimeout(timer)
+        reject(new Error('Could not load '+name+': '+(error?.message||error)))
+      })
+    })
     const [maps,data,habitat,lite,loam,windTable]=await Promise.all([
-      fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
-      vehicleData(0).then(v=>{notify();return v}),habitatData(),
-      fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t})
+      bounded('surface textures',fetchMaps([...surfaceFiles,'botany.webp'],notify,images)),
+      bounded('player car model',vehicleData(0).then(v=>{notify();return v})),
+      bounded('vegetation data',habitatData().then(v=>{notify();return v})),
+      bounded('traffic car models',fetchFleet(vehicleData).then(v=>{notify();return v})),
+      bounded('forest floor data',boscoData().then(t=>{notify();return t})),
+      bounded('wind data',ondaData().then(t=>{notify();return t}))
     ])
     maps.bosco={value:loam}
     maps.onda={value:windTable}
