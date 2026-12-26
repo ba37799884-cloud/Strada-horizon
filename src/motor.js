@@ -25,7 +25,10 @@ export function paint(p){
   return new T.Color(rgb).convertLinearToSRGB()
 }
 export async function vehicleData(id,lite=false){
-  const res=await binary('./models/'+id+(lite?'-lite':'')+'.car')
+  // Some traffic variants have no prebuilt lightweight file. Reuse their
+  // full mesh but keep the lightweight shader path for traffic rendering.
+  let res=await binary('./models/'+id+(lite?'-lite':'')+'.car')
+  if(!res.ok&&lite)res=await binary('./models/'+id+'.car')
   if(!res.ok) throw Error('Vehicle '+id+' unavailable')
   const buf=await res.arrayBuffer()
   if(new Uint32Array(buf,0,1)[0]!==0x31525453) throw Error('Invalid vehicle data')
