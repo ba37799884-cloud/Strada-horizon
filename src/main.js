@@ -17,7 +17,8 @@ import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
 import {Duo} from './duo.js'
-import {AudioDirector,tracks} from './audio.js'\nimport {showPlates} from './plates.js'
+import {AudioDirector,tracks} from './audio.js'
+import {showPlates} from './plates.js'
 
 const params=new URLSearchParams(location.search)
 const staging=params.get('test')==='1'
