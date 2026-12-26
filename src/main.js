@@ -24,6 +24,23 @@ const staging=params.get('test')==='1'
 const canvas=document.getElementById('world')
 const loader=document.getElementById('load')
 const saveKey='strada-passo-sera-1'
+function playIntro(){
+  const video=document.getElementById('intro')
+  if(!video)return Promise.resolve()
+  return new Promise(resolve=>{
+    let finished=false
+    const finish=()=>{
+      if(finished)return
+      finished=true
+      video.classList.add('leaving')
+      setTimeout(()=>{video.hidden=true;resolve()},760)
+    }
+    video.addEventListener('ended',finish,{once:true})
+    video.addEventListener('error',finish,{once:true})
+    video.classList.add('visible')
+    video.play().catch(finish)
+  })
+}
 function settings(){
   const p={
     sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -109,6 +126,7 @@ export class Strada {
       loader.classList.add('done')
       setTimeout(()=>loader.hidden=true,470)
     }
+    if(!staging)await playIntro()
     this.ready=true
     this.duo.ready()
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
