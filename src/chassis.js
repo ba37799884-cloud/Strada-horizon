@@ -1,7 +1,7 @@
 import {lineup} from './motor.js'
 import {resetRide,sampleRide} from './ride.js'
 import {stepAero,stepBrakes} from './thermals.js'
-import {bank,clamp,curve,grade,heading,mix,smooth,tunnelShade,LENGTH} from './route.js'
+import {bank,clamp,curve,grade,heading,mix,smooth,tunnelShade,FREE_ROAM_MIN,FREE_ROAM_MAX} from './route.js'
 
 const {abs,atan,atan2,cos,exp,max,min,sign,sin,sqrt,tanh}=Math
 export const damp=(a,b,g,t)=>mix(a,b,1-exp(-g*t))
@@ -291,7 +291,7 @@ export function stepChassis(s,input,dt){
   if(u>=0&&s.gear>0&&nextU<0||u<=0&&s.gear<0&&nextU>0)nextU=0
   if(speed<.137&&gas<.01&&s.reverseHold<=.39)nextU=0
   if((s.hand>.73||hand>.78)&&speed<.31)nextU=0
-  if(s.wrecked&&speed<.171||s.d===0&&nextU<0)nextU=0
+  if(s.wrecked&&speed<.171)nextU=0
   if(speed<7){
     const slowR=nextU*Math.tan(s.steer)/cfg.wb
     // At low road speed the tyres follow the rack only once lateral
@@ -312,9 +312,8 @@ export function stepChassis(s,input,dt){
   const forward=s.vel*c-s.sideVel*sn,right=s.vel*sn+s.sideVel*c
   s.lat=forward*sy+right*cy
   const progress=(forward*cy-right*sy)/(1-s.l*k)
-  s.d=clamp(s.d+progress*dt,0,LENGTH)
+  s.d=clamp(s.d+progress*dt,FREE_ROAM_MIN,FREE_ROAM_MAX)
   s.l+=s.lat*dt
-  if(s.d===0&&s.vel<0)s.vel=0
   s.yaw+=.5*(r+s.rot)*dt-(heading(s.d)-rRoad)
   // Net acceleration loads the suspension. A parked car stays level.
   s.ax=damp(s.ax,clamp((forward-u)/dt,-17,13),13,dt)
