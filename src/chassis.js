@@ -312,7 +312,9 @@ export function stepChassis(s,input,dt){
   const forward=s.vel*c-s.sideVel*sn,right=s.vel*sn+s.sideVel*c
   s.lat=forward*sy+right*cy
   const progress=(forward*cy-right*sy)/(1-s.l*k)
-  s.d=clamp(s.d+progress*dt,FREE_ROAM_MIN,FREE_ROAM_MAX)
+  const nextD=s.d+progress*dt
+  s.d=clamp(nextD,FREE_ROAM_MIN,FREE_ROAM_MAX)
+  if(nextD!==s.d){s.vel=0;s.sideVel=0;s.lat=0}
   s.l+=s.lat*dt
   s.yaw+=.5*(r+s.rot)*dt-(heading(s.d)-rRoad)
   // Net acceleration loads the suspension. A parked car stays level.
