@@ -56,7 +56,7 @@ import {loadBasin} from './basin.js'
 import {CHUNK,roadPoint,heading,curve,grade,bank,clamp,smooth,blend,forests,mix} from './route.js'
 
 // Keep the original world code and assets intact; this switch only disables rendering it.
-const WORLD_ENABLED = false
+const WORLD_ENABLED = true
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
   {z:5.39,y:2.067,tilt:.147,fov:49.4},
